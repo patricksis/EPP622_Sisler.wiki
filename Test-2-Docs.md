@@ -245,6 +245,7 @@ Let's compare how many SNPs are in the non filtered version versus the filtered 
 bcftools stats -f "PASS,." solenopsis_combined.vcf > solenopsis_combined.vcf.stats.txt
 bcftools stats -f "PASS,." solenopsis_combined.GATKfilters.vcf > solenopsis_combined.GATKfilters.vcf.stats.txt
 ```
+#### Filter stats
 | File      | SNPs  | Indels |
 | --------- | ----- | ------ |
 | No filter | 52559 | 7446   |
