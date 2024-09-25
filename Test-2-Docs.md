@@ -189,8 +189,9 @@ done
 
 #### 5.1 Combine GVCFs
 
-Next, all gvcf file will be combined into a single file using `CombineGVCFs`
+Next, all gvcf file will be combined into a single file using `CombineGVCFs`. 
 
+Script that generates CombineGVCFs script.
 ```bash
 echo '/pickett_shared/software/gatk-4.2.6.1/gatk CombineGVCFs -R solenopsis_invicta_genome.fa.gz \'
 
@@ -200,6 +201,7 @@ done
 
 echo "-O solenopsis_combined.g.vcf"
 ```
+Combine gVCFs:
 ```bash
 /pickett_shared/software/gatk-4.2.6.1/gatk CombineGVCFs -R ../raw_data/solenopsis_invicta_genome.fa.gz \
 --variant SRR6922141_1.g.vcf \
