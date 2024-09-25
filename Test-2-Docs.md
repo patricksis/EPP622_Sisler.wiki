@@ -61,6 +61,8 @@ We removed almost 50,000 reads for this sample WOW! A detailed stats table is be
 
 ### 3 BWA mem
 
+Next we'll use the filtered reads and align them to _Solenopsis invicta_ genome using BWA mem.
+
 ```bash
 spack load bwa
 spack load samtools@1.9%gcc@8.4.1
@@ -91,7 +93,9 @@ done
 <pre></pre>
 
 ### 3.1 Add read groups 
+Now that we have bam files, we can use GATK's suite of tools to add read groups to each sample bam and call variants (SNPs and indels) using HaplotypeCaller. 
 
+First we'll add read groups for each sample in order to give more context for later downstream analysis. 
 
 ```bash
 spack load openjdk@11.0.8_10
