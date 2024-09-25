@@ -130,6 +130,23 @@ do
                 -bamout ${basename}.RG.realigned.bam
 done
 ```
+In order to get the number of SNPs and indels for each sample, we'll use `bcftools view` on each file.
+```bash
+bcftools view -v snps SRR6922236_1.vcf | grep -v "^#" | wc -l
+1602
+bcftools view -v indels SRR6922236_1.vcf | grep -v "^#" | wc -l
+274
+```
+
+
+|            | # of SNPs | # of Indels |
+| ---------- | --------- | ----------- |
+| SRR6922141 | 2315      | 337         |
+| SRR6922185 | 1768      | 288         |
+| SRR6922187 | 2126      | 310         |
+| SRR6922236 | 1602      | 274         |
+
+<pre></pre>
 
 ### 5 GVCFs
 
