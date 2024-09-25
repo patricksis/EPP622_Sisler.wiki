@@ -130,3 +130,66 @@ do
                 -bamout ${basename}.RG.realigned.bam
 done
 ```
+
+### 5 GVCFs
+
+```bash
+#!/bin/bash
+
+
+for file in /pickett_sphinx/teaching/EPP622_2024/test2/analysis/psisler/3_bwa/*.RG.bam
+
+do
+        basename=$(echo "$file" | sed 's/_sorted.RG.bam//')
+
+
+        /pickett_shared/software/gatk-4.2.6.1/gatk \
+                --java-options "-Xmx4G" \
+                HaplotypeCaller \
+                -R ../raw_data/solenopsis_invicta_genome.fa.gz \
+                -I ${file} \
+                -O ${basename}.g.vcf \
+                -ERC GVCF
+done
+```
+
+#### 5.1 Combine GVCFs
+
+```bash
+echo '/pickett_shared/software/gatk-4.2.6.1/gatk CombineGVCFs -R solenopsis_invicta_genome.fa.gz \'
+
+for f in *.g.vcf; do
+        echo "--variant $f \\"
+done
+
+echo "-O solenopsis_combined.g.vcf"
+```
+
+```bash
+/pickett_shared/software/gatk-4.2.6.1/gatk \
+        GenotypeGVCFs \
+        -R ../raw_data/solenopsis_invicta_genome.fa.gz  \
+        -V solenopsis_combined.g.vcf \
+        -O solenopsis_combined.vcf
+```
+
+### 6 Filter
+
+```bash
+#!/bin/bash
+
+
+
+/pickett_shared/software/gatk-4.2.6.1/gatk \
+        VariantFiltration \
+        -R ../raw_data/solenopsis_invicta_genome.fa.gz  \
+        -V ../5_gvcfs/solenopsis_combined.vcf \
+        -O solenopsis_combined.GATKfilters.vcf \
+        --filter-name "QD_filter" --filter-expression "QD < 2.0" \
+        --filter-name "FS_filter" --filter-expression "FS > 60.0" \
+        --filter-name "MQ_filter" --filter-expression "MQ < 40.0" \
+        --filter-name "SOR_filter" --filter-expression "SOR > 4.0" \
+        --filter-name "MQRankSum" --filter-expression "MQRankSum < -12.5" \
+        --filter-name "ReadPosRankSum" --filter-expression "ReadPosRankSum < -8.0"
+```
+
