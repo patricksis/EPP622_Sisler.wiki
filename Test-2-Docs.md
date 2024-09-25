@@ -209,6 +209,8 @@ echo "-O solenopsis_combined.g.vcf"
 -O solenopsis_combined.g.vcf
 ```
 
+Now that we have a single combined vcf file, we can calculate the genotypes using `GenotypeGVCFs`
+
 ```bash
 /pickett_shared/software/gatk-4.2.6.1/gatk \
         GenotypeGVCFs \
@@ -218,6 +220,8 @@ echo "-O solenopsis_combined.g.vcf"
 ```
 
 ### 6 Filter
+
+Filtering will be done using `VariantFiltration`. These filtering setting are based on the suggested filters from Broad Institute. This will remove any low quality variants and reduce the number of false positives.
 
 ```bash
 #!/bin/bash
