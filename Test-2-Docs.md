@@ -9,7 +9,7 @@ Data for this analysis can be found in:
 
 In order to determine the quality of the reads, we will use FastQC. 
 
-```
+```bash
 spack load fastqc
 
 fastq='/pickett_sphinx/teaching/EPP622_2024/test2/analysis/psisler/raw_data'
@@ -30,7 +30,7 @@ Below is output for SRR6922236:
 
 In order to remove adapters and poor reads based off of phred quality scores, we'll use skewer to do this.
 
-```
+```bash
 #!/bin/bash
 
 for f in /pickett_sphinx/teaching/EPP622_2024/test2/analysis/psisler/raw_data/*.fastq
@@ -46,13 +46,13 @@ done
 ```
 
 The number of reads before trimming for `SRR6922236_1.fastq` is:
-```
+```bash
 grep -c "^@" SRR6922236_1.fastq
 ```
 978427
 
 And after trimming is completed, the number of reads is:
-```
+```bash
 grep -c "^@" SRR6922236_1-trimmed.fastq
 ```
 928918
@@ -61,7 +61,7 @@ We removed almost 50,000 reads for this sample WOW! A detailed stats table is be
 
 ### 3 BWA mem
 
-```
+```bash
 spack load bwa
 spack load samtools@1.9%gcc@8.4.1
 
@@ -93,7 +93,7 @@ done
 ### 3.1 Add read groups 
 
 
-```
+```bash
 spack load openjdk@11.0.8_10
 spack load samtools@1.15.1
 
