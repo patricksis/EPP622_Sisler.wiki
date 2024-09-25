@@ -114,6 +114,19 @@ done
 ### 4 GATK
 
 
-```
+```bash
+for file in /pickett_sphinx/teaching/EPP622_2024/test2/analysis/psisler/3_bwa/*.RG.bam
 
+do
+        basename=$(echo "$file" | sed 's/_sorted.RG.bam//')
+
+
+        /pickett_shared/software/gatk-4.2.6.1/gatk \
+                --java-options "-Xmx4G" \
+                HaplotypeCaller \
+                -R ../raw_data/solenopsis_invicta_genome.fa.gz \
+                -I ${basename}_sorted.RG.bam \
+                -O ${basename}.vcf \
+                -bamout ${basename}.RG.realigned.bam
+done
 ```
