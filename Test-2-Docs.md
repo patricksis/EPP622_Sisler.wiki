@@ -82,7 +82,7 @@ done
 ```
 
 #### Stats
-|            | mapped reads     | supplemental mappings | # of reads | # of reads after trimming |
+|Sample      | mapped reads     | supplemental mappings | # of reads | # of reads after trimming |
 | ---------- | ---------------- | --------------------- | ---------- | ------------------------- |
 | SRR6922141 | 1048750 (98.17%) | 3158                  | 1149144    | 1068322                   |
 | SRR6922185 | 1223557 (97.50%) | 1830                  | 1315957    | 1254936                   |
@@ -95,7 +95,7 @@ done
 ### 3.1 Add read groups 
 Now that we have bam files, we can use GATK's suite of tools to add read groups to each sample bam and call variants (SNPs and indels) using HaplotypeCaller. 
 
-First we'll add read groups for each sample in order to give more context for later downstream analysis. 
+First we'll add read groups for each sample in order to give more context for later downstream analysis. Each bam file will also be indexed using `samtools index`.
 
 ```bash
 spack load openjdk@11.0.8_10
@@ -116,7 +116,13 @@ done
 ```
 
 ### 4 GATK
+In order to call variants using GATK, we need to first create a dictionary of our reference genome using GATK's `CreateSequenceDictionary`
 
+```bash
+/pickett_shared/software/gatk-4.2.6.1/gatk CreateSequenceDictionary -R /pickett_sphinx/teaching/EPP622_2024/test2/analysis/psisler/raw_data/solenopsis_invicta_genome.fa.gz
+```
+
+Now that we added read groups to our samples and a dictionary for our genome, we can finally call variants for each sample. This will be done using GATK's HaplotypeCaller, which will produced vcf files for all sample. We are only looking at one specific chromosome of the genome, NC_052664.1
 
 ```bash
 for file in /pickett_sphinx/teaching/EPP622_2024/test2/analysis/psisler/3_bwa/*.RG.bam
@@ -131,7 +137,8 @@ do
                 -R ../raw_data/solenopsis_invicta_genome.fa.gz \
                 -I ${basename}_sorted.RG.bam \
                 -O ${basename}.vcf \
-                -bamout ${basename}.RG.realigned.bam
+                -bamout ${basename}.RG.realigned.bam \ 
+                -L NC_052664.1
 done
 ```
 In order to get the number of SNPs and indels for each sample, we'll use `bcftools view` on each file.
@@ -141,9 +148,9 @@ bcftools view -v snps SRR6922236_1.vcf | grep -v "^#" | wc -l
 bcftools view -v indels SRR6922236_1.vcf | grep -v "^#" | wc -l
 274
 ```
+#### Number of variants per sample
 
-
-|            | # of SNPs | # of Indels |
+|     Sample | # of SNPs | # of Indels |
 | ---------- | --------- | ----------- |
 | SRR6922141 | 2315      | 337         |
 | SRR6922185 | 1768      | 288         |
@@ -153,6 +160,8 @@ bcftools view -v indels SRR6922236_1.vcf | grep -v "^#" | wc -l
 <pre></pre>
 
 ### 5 GVCFs
+
+In addition to creating vcfs, we can also make gvcfs, which are similar to vcfs but reports every sight. This is run similarly to the previous step, but we'll add `-ERC GVCF` to output in gvcf format and look at the entire genome.
 
 ```bash
 #!/bin/bash
@@ -176,6 +185,8 @@ done
 
 #### 5.1 Combine GVCFs
 
+Next, all gvcf file will be combined into a single file using `CombineGVCFs`
+
 ```bash
 echo '/pickett_shared/software/gatk-4.2.6.1/gatk CombineGVCFs -R solenopsis_invicta_genome.fa.gz \'
 
@@ -184,6 +195,14 @@ for f in *.g.vcf; do
 done
 
 echo "-O solenopsis_combined.g.vcf"
+```
+```bash
+/pickett_shared/software/gatk-4.2.6.1/gatk CombineGVCFs -R ../raw_data/solenopsis_invicta_genome.fa.gz \
+--variant SRR6922141_1.g.vcf \
+--variant SRR6922185_1.g.vcf \
+--variant SRR6922187_1.g.vcf \
+--variant SRR6922236_1.g.vcf \
+-O solenopsis_combined.g.vcf
 ```
 
 ```bash
