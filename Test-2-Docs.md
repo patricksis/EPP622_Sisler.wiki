@@ -226,8 +226,6 @@ Filtering will be done using `VariantFiltration`. These filtering setting are ba
 ```bash
 #!/bin/bash
 
-
-
 /pickett_shared/software/gatk-4.2.6.1/gatk \
         VariantFiltration \
         -R ../raw_data/solenopsis_invicta_genome.fa.gz  \
