@@ -32,7 +32,7 @@ Below is output for SRR6922236:
 
 ### 2 Skewer
 
-In order to remove adapters and poor reads based off of phred quality scores, we'll use skewer to do this.
+In order to remove adapters and poor reads based off of phred quality scores, we'll use skewer to trim these off.
 
 ```bash
 #!/bin/bash
