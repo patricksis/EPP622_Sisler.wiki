@@ -28,7 +28,7 @@ Below is output for SRR6922236:
 
 ### 2 Skewer
 
-In order to remove adapters and poor reads based off of phred quality scores.
+In order to remove adapters and poor reads based off of phred quality scores, we'll use skewer to do this.
 
 ```
 #!/bin/bash
@@ -57,7 +57,7 @@ grep -c "^@" SRR6922236_1-trimmed.fastq
 ```
 928918
 
-We removed almost 50,000 reads!
+We removed almost 50,000 reads for this sample
 
 ### 3 BWA mem
 
@@ -78,6 +78,16 @@ do
                 -o ${basename}_sorted.bam
 done
 ```
+
+#### Stats
+|            | mapped reads     | supplemental mappings | # of reads | # of reads after trimming |
+| ---------- | ---------------- | --------------------- | ---------- | ------------------------- |
+| SRR6922141 | 1048750 (98.17%) | 3158                  | 1149144    | 1068322                   |
+| SRR6922185 | 1223557 (97.50%) | 1830                  | 1315957    | 1254936                   |
+| SRR6922187 | 983683 (99.02%)  | 2867                  | 1083408    | 993505                    |
+| SRR6922236 | 921301 (99.18%)  | 1446                  | 978427     | 928918                    |
+
+
 
 ### 3.1 Add read groups 
 
