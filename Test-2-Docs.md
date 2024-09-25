@@ -239,3 +239,12 @@ Filtering will be done using `VariantFiltration`. These filtering setting are ba
         --filter-name "ReadPosRankSum" --filter-expression "ReadPosRankSum < -8.0"
 ```
 
+Let's compare how many SNPs are in the non filtered version versus the filtered vcf file. To do this we'll use `bcftools stats`
+
+```bash
+bcftools stats -f "PASS,." solenopsis_combined.vcf > solenopsis_combined.vcf.stats.txt
+bcftools stats -f "PASS,." solenopsis_combined.GATKfilters.vcf > solenopsis_combined.GATKfilters.vcf.stats.txt
+```
+
+
+
