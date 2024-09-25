@@ -2,8 +2,12 @@
 
 ### Raw reads and reference genome
 Data for this analysis can be found in:
-```
+```bash
 /pickett_sphinx/teaching/EPP622_2024/test2/analysis/psisler/raw_data
+```
+Analysis can be found in:
+```bash
+/pickett_sphinx/teaching/EPP622_2024/test2/analysis/psisler
 ```
 ### 1 fastqc
 
