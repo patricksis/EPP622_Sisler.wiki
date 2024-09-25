@@ -57,7 +57,7 @@ grep -c "^@" SRR6922236_1-trimmed.fastq
 ```
 928918
 
-We removed almost 50,000 reads for this sample
+We removed almost 50,000 reads for this sample WOW! A detailed stats table is below.
 
 ### 3 BWA mem
 
@@ -88,6 +88,7 @@ done
 | SRR6922236 | 921301 (99.18%)  | 1446                  | 978427     | 928918                    |
 
 
+<pre></pre>
 
 ### 3.1 Add read groups 
 
@@ -111,3 +112,8 @@ done
 ```
 
 ### 4 GATK
+
+
+```
+
+```
