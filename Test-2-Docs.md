@@ -78,3 +78,26 @@ do
                 -o ${basename}_sorted.bam
 done
 ```
+
+### 3.1 Add read groups 
+
+
+```
+spack load openjdk@11.0.8_10
+spack load samtools@1.15.1
+
+for BAM in *_sorted.bam; do
+        SAMPLENAME=$(basename "$BAM" | sed 's/-trimmed_sorted.bam$//')
+        /pickett_shared/software/gatk-4.2.6.1/gatk AddOrReplaceReadGroups \
+                        --INPUT $BAM \
+                        --OUTPUT ${SAMPLENAME}_sorted.RG.bam \
+                        --RGSM $SAMPLENAME \
+                        --RGLB $SAMPLENAME \
+                        --RGPL ILLUMINA \
+                        --RGPU $SAMPLENAME
+
+        samtools index ${SAMPLENAME}_sorted.RG.bam
+done
+```
+
+### 4 GATK
