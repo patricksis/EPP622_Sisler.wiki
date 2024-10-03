@@ -126,7 +126,7 @@ In order to call variants using GATK, we need to first create a dictionary of ou
 /pickett_shared/software/gatk-4.2.6.1/gatk CreateSequenceDictionary -R /pickett_sphinx/teaching/EPP622_2024/test2/analysis/psisler/raw_data/solenopsis_invicta_genome.fa.gz
 ```
 
-Now that we added read groups to our samples and a dictionary for our genome, we can finally call variants for each sample. This will be done using GATK's HaplotypeCaller, which will produced vcf files for all sample. We are only looking at one specific chromosome of the genome, NC_052664.1
+Now that we added read groups to our samples and a dictionary for our genome, we can finally call variants for each sample. This will be done using GATK's HaplotypeCaller, which will produced vcf files for all of our samples. We are only looking at one specific chromosome of the genome, NC_052664.1
 
 ```bash
 for file in /pickett_sphinx/teaching/EPP622_2024/test2/analysis/psisler/3_bwa/*.RG.bam
@@ -165,7 +165,7 @@ bcftools view -v indels SRR6922236_1.vcf | grep -v "^#" | wc -l
 
 ### 5 GVCFs
 
-In addition to creating vcfs, we can also make gvcfs, which are similar to vcfs but reports every sight. This is run similarly to the previous step, but we'll add `-ERC GVCF` to output in gvcf format and look at the entire genome.
+In addition to creating vcfs, we can also make gvcfs, which are similar to vcfs but reports every site. This is run similarly to the previous step, but we'll add `-ERC GVCF` to output in gvcf format and look at the entire genome.
 
 ```bash
 #!/bin/bash
