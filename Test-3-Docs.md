@@ -97,6 +97,11 @@ compleasm \
 | Total number of BUSCOs | 255          | Total number of BUSCOs | 2326          |
 
 
+![graph_test3](https://github.com/user-attachments/assets/94685150-408f-4b47-b394-90f3cf62df15)
+
+
+
+
 ## Structural Variant calling
 Analysis
 ```bash
