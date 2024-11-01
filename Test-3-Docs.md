@@ -98,3 +98,91 @@ compleasm \
 
 
 ## Structural Variant calling
+Analysis
+```bash
+/lustre/isaac/proj/UTK0318/test3/analysis/psisler/dogwood/analysis
+```
+
+#### Minimap2 
+```
+conda create -n minimap2 bioconda::minimap2
+```
+
+```bash
+#!/bin/bash
+#SBATCH -J minimap2
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=48
+#SBATCH -A ISAAC-UTK0318
+#SBATCH -p short
+#SBATCH -q short
+#SBATCH -t 03:00:00
+#SBATCH --mail-type=END
+#SBATCH --mail-user=psisler@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate minimap2
+
+minimap2 -ax map-hifi -t 47 ../../raw_data/AppSpring_1.0.0_Hap1.Chr11.mmi ../../raw_data/CherBrave_Run1_m64310e_211208_183918.fastq.gz > CherBrave_Run1.sam
+```
+### Convert sam to bam and index using samtools
+
+```bash
+#!/bin/bash
+#SBATCH -J samtools
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=7
+#SBATCH -A ISAAC-UTK0318
+#SBATCH -p short
+#SBATCH -q short
+#SBATCH -t 00:30:00
+#SBATCH --mem=28G
+#SBATCH --mail-type=END
+#SBATCH --mail-user=psisler@vols.utk.edu
+
+module load samtools
+samtools sort -m 4G -@ 6 -o CherBrave_Run1.bam CherBrave_Run1.sam
+samtools flagstat CherBrave_Run1.bam > CherBrave_Run1.stats
+samtools index -@ 6 CherBrave_Run1.bam
+```
+### Sniffles
+```bash
+conda create -n sniffles bioconda::sniffles
+```
+
+```bash
+#!/bin/bash
+#SBATCH -J sniffles 
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=11
+#SBATCH -A ISAAC-UTK0318
+#SBATCH -p short
+#SBATCH -q short
+#SBATCH -t 01:00:00
+#SBATCH --mail-type=END
+#SBATCH --mail-user=psisler@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate sniffles
+
+sniffles --input ../1_minimap/CherBrave_Run1.bam --vcf ./CherBrave.vcf --reference ../../raw_data/AppSpring_1.0.0_Hap1.Chr11.fasta --threads 10
+```
+
+#### SVs Stats 
+##### Sniffles 
+| Length       | Deletions | Duplications | Inversion | Insertions | Translocations | Unknown |
+| ------------ | --------- | ------------ | --------- | ---------- | -------------- | ------- |
+| 0-50bp       | 0         | 0            | 0         | 0          | 0              | 0       |
+| 50-100bp     | 7719      | 0            | 0         | 6482       | 0              | 0       |
+| 100-1000bp   | 7108      | 12           | 15        | 7141       | 0              | 0       |
+| 1000-10000bp | 2087      | 35           | 30        | 9608       | 0              | 0       |
+| 10000+bp     | 640       | 423          | 1723      | 1344       | 0              | 0       |
+
+##### Cutesv
+| Length       | Deletions | Duplications | Inversion | Insertions | Translocations | Unknown |
+| ------------ | --------- | ------------ | --------- | ---------- | -------------- | ------- |
+| 0-50bp       | 5059      | 1            | 2         | 5056       | 0              | 0       |
+| 50-100bp     | 4263      | 1            | 1         | 3950       | 0              | 0       |
+| 100-1000bp   | 6512      | 65           | 43        | 4803       | 0              | 0       |
+| 1000-10000bp | 3484      | 243          | 79        | 3832       | 0              | 0       |
+| 10000+bp     | 594       | 79           | 37        | 35         | 0              | 0       |
