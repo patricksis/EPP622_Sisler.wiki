@@ -96,6 +96,7 @@ compleasm \
 | Missing                | 85.10% (217) | Missing                | 87.79% (2042) |
 | Total number of BUSCOs | 255          | Total number of BUSCOs | 2326          |
 
+#### Visualization with Bandage
 
 ![graph_test3](https://github.com/user-attachments/assets/94685150-408f-4b47-b394-90f3cf62df15)
 
@@ -130,6 +131,7 @@ conda activate minimap2
 
 minimap2 -ax map-hifi -t 47 ../../raw_data/AppSpring_1.0.0_Hap1.Chr11.mmi ../../raw_data/CherBrave_Run1_m64310e_211208_183918.fastq.gz > CherBrave_Run1.sam
 ```
+
 ### Convert sam to bam and index using samtools
 
 ```bash
