@@ -109,7 +109,7 @@ Analysis
 /lustre/isaac/proj/UTK0318/test3/analysis/psisler/dogwood/analysis
 ```
 
-#### Minimap2 
+### Minimap2 
 ```
 conda create -n minimap2 bioconda::minimap2
 ```
