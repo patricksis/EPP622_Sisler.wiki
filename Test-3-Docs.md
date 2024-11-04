@@ -39,16 +39,18 @@ flye \
 ```
 ### Assembly Stats
 #### BBmap
-Install BBmap and 
+Install BBmap
 ```bash
 conda create -n bbmap bioconda::bbmap
 ```
+Use stats.sh to get assembly stats 
 ```Bash
 stats.sh assembly.fasta > assembly.stats
 ```
 
-| Main genome scaffold total          | 653                    |
+| BBmap stats                         |                        |
 | ----------------------------------- | ---------------------- |
+| Main genome scaffold total          | 653                    |
 | Main genome contig total            | 657                    |
 | Main genome scaffold sequence total | 35.553 MB              |
 | Main genome contig sequence total   | 35.553 MB (0.001% gap) |
@@ -62,9 +64,13 @@ stats.sh assembly.fasta > assembly.stats
 | % main genome in scaffolds > 50 KB  | 81.01%                 |
 
 #### Compleasm
+
+Install via conda
 ```bash
 conda create -n compleasm bioconda::compleasm
 ```
+Job script for compleasm. I used the autolineage option and got two outputs; one being Eukaryota and the other Eudicots.
+
 ```bash
 #!/bin/bash
 #SBATCH -J compleasm
@@ -87,6 +93,7 @@ compleasm \
                 -t 10 \
                 --autolineage
 ```
+
 | Lineage: Eukaryota     |              | Lineage: Eudicots      |               |
 | ---------------------- | ------------ | ---------------------- | ------------- |
 | Single-copy            | 13.73% (35)  | Single-copy            | 11.39% (265)  |
@@ -96,6 +103,9 @@ compleasm \
 | Missing                | 85.10% (217) | Missing                | 87.79% (2042) |
 | Total number of BUSCOs | 255          | Total number of BUSCOs | 2326          |
 
+We can see from both outputs (BBmap and compleasm) that this assembly isn't the best. We have a majority of missing BUSCOs for both lineages (85.10% and 87.79%) and only 13.73% and 11.39% being single-copy BUSCOs. Additionally 
+
+
 #### Visualization with Bandage
 
 ![graph_test3](https://github.com/user-attachments/assets/94685150-408f-4b47-b394-90f3cf62df15)
@@ -104,12 +114,18 @@ compleasm \
 
 
 ## Structural Variant calling
-Analysis
+Raw data and index files (note index files were provided from a previous cuteSV analysis):
+```bash
+/lustre/isaac/proj/UTK0318/test3/analysis/psisler/dogwood/raw_data
+```
+
+Analysis:
 ```bash
 /lustre/isaac/proj/UTK0318/test3/analysis/psisler/dogwood/analysis
 ```
 
 ### Minimap2 
+Here, we will align our reads to chromosome 11 of the dogwood genome. 
 ```
 conda create -n minimap2 bioconda::minimap2
 ```
@@ -153,6 +169,9 @@ samtools flagstat CherBrave_Run1.bam > CherBrave_Run1.stats
 samtools index -@ 6 CherBrave_Run1.bam
 ```
 ### Sniffles
+Now that we have our aligned bam file, we can call SVs using sniffles. 
+
+Install:
 ```bash
 conda create -n sniffles bioconda::sniffles
 ```
@@ -174,7 +193,13 @@ conda activate sniffles
 
 sniffles --input ../1_minimap/CherBrave_Run1.bam --vcf ./CherBrave.vcf --reference ../../raw_data/AppSpring_1.0.0_Hap1.Chr11.fasta --threads 10
 ```
-
+In order to get stats for our vcf file, SURVIVOR will be used
+```bash
+conda install survivor
+```
+```bash
+SURVIVOR stats CherBrave.vcf -1 -1 -1 CherBrave.vcf.statsv
+```
 #### SVs Stats 
 ##### Sniffles 
 | Length       | Deletions | Duplications | Inversion | Insertions | Translocations | Unknown |
@@ -185,7 +210,12 @@ sniffles --input ../1_minimap/CherBrave_Run1.bam --vcf ./CherBrave.vcf --referen
 | 1000-10000bp | 2087      | 35           | 30        | 9608       | 0              | 0       |
 | 10000+bp     | 640       | 423          | 1723      | 1344       | 0              | 0       |
 
-##### Cutesv
+CuteSV was previously run on the same data during our in class labs.
+```bash
+SURVIVOR stats CherBrave_Run1.gt.vcf -1 -1 -1 CherBrave_Run1.gt.vcf.stats
+```
+
+##### CuteSV
 | Length       | Deletions | Duplications | Inversion | Insertions | Translocations | Unknown |
 | ------------ | --------- | ------------ | --------- | ---------- | -------------- | ------- |
 | 0-50bp       | 5059      | 1            | 2         | 5056       | 0              | 0       |
@@ -193,3 +223,5 @@ sniffles --input ../1_minimap/CherBrave_Run1.bam --vcf ./CherBrave.vcf --referen
 | 100-1000bp   | 6512      | 65           | 43        | 4803       | 0              | 0       |
 | 1000-10000bp | 3484      | 243          | 79        | 3832       | 0              | 0       |
 | 10000+bp     | 594       | 79           | 37        | 35         | 0              | 0       |
+
+Here we can see how these two callers identify SVs. CuteSV seems to be better at recognizing smaller (0-50bp) insertions and deletions, sniffles did not identify any in this catagory. And on the flip side, sniffles is better at identifying larger (10000+bp) SVs. No translocations and Unknowns were identified by either caller.
