@@ -23,7 +23,7 @@ Run Flye:
 #SBATCH -A ISAAC-UTK0318
 #SBATCH -p campus
 #SBATCH -q campus
-#SBATCH -t 24:00:00
+#SBATCH -t 2:00:00
 #SBATCH --mem=192G
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=psisler@vols.utk.edu
@@ -35,7 +35,7 @@ flye \
         --nano-raw ../../raw_data/microcitrus_australasica_nanopore.4.fastq \
         --iterations 4 \
         --threads 48 \
-        --out-dir /lustre/isaac/proj/UTK0318/test3/analysis/psisler/m_australasica/analysis/1b_flye
+        --out-dir /lustre/isaac/proj/UTK0318/test3/analysis/psisler/m_australasica/analysis/1_flye
 ```
 ### Assembly Stats
 #### BBmap
