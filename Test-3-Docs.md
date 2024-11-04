@@ -210,7 +210,7 @@ SURVIVOR stats CherBrave.vcf -1 -1 -1 CherBrave.vcf.statsv
 | 1000-10000bp | 2087      | 35           | 30        | 9608       | 0              | 0       |
 | 10000+bp     | 640       | 423          | 1723      | 1344       | 0              | 0       |
 
-CuteSV was previously run on the same data during our in class labs.
+CuteSV was previously run on the same data during our in class labs. So we can compare the two callers and see how they are different.
 ```bash
 SURVIVOR stats CherBrave_Run1.gt.vcf -1 -1 -1 CherBrave_Run1.gt.vcf.stats
 ```
