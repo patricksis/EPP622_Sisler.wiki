@@ -126,19 +126,20 @@ We can see from both outputs (BBmap and compleasm) that this assembly isn't the 
 
 
 ## Structural Variant calling
+### Data 
 Raw data and index files (note index files were provided from a previous cuteSV analysis):
 ```bash
 /lustre/isaac/proj/UTK0318/test3/analysis/psisler/dogwood/raw_data
 ```
 
-Analysis:
+Analysis folder:
 ```bash
 /lustre/isaac/proj/UTK0318/test3/analysis/psisler/dogwood/analysis
 ```
 
 ### Minimap2 
 Here, we will align our reads to chromosome 11 of the dogwood genome. 
-```
+```bash
 conda create -n minimap2 bioconda::minimap2
 ```
 
@@ -239,4 +240,4 @@ SURVIVOR stats CherBrave_Run1.gt.vcf -1 -1 -1 CherBrave_Run1.gt.vcf.stats
 | Total        | 19,912     | 389          | 162       | 17,676      | 0              | 0       |
 
 
-Here we can see how these two callers identify SVs. CuteSV seems to be better at recognizing smaller (0-50bp) insertions and deletions, sniffles did not identify any in this catagory. And on the flip side, sniffles is better at identifying larger (10000+bp) SVs. No translocations and Unknowns were identified by either caller.
+Here we can see how these two callers identify SVs. CuteSV seems to be better at recognizing smaller (0-50bp) insertions and deletions, sniffles did not identify any in this catagory. And on the flip side, sniffles is better at identifying larger (10000+bp) SVs. No translocations and Unknowns were identified by either caller. Sniffles identifies vastly more inversions than CuteSV 
