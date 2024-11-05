@@ -9,6 +9,18 @@ And the analysis can be found here:
 /lustre/isaac/proj/UTK0318/test3/analysis/psisler/m_australasica/analysis
 ```
 
+Let's count the number of reads for our input file. This can be down several ways:
+
+```bash
+echo $(cat microcitrus_australasica_nanopore.4.fastq | wc -l)/4 | bc
+253650
+```
+We can also look at our fastqc output:
+
+<img width="680" alt="Screenshot 2024-11-04 at 8 19 56 PM" src="https://github.com/user-attachments/assets/d87b34d7-ddd1-4431-a1c1-c08dd9ca1dd7">
+
+Nice! We got the same number, 253650!
+
 ### Flye
 Install Flye via conda:
 ```bash
@@ -202,13 +214,14 @@ SURVIVOR stats CherBrave.vcf -1 -1 -1 CherBrave.vcf.statsv
 ```
 #### SVs Stats 
 ##### Sniffles 
-| Length       | Deletions | Duplications | Inversion | Insertions | Translocations | Unknown |
-| ------------ | --------- | ------------ | --------- | ---------- | -------------- | ------- |
-| 0-50bp       | 0         | 0            | 0         | 0          | 0              | 0       |
-| 50-100bp     | 7719      | 0            | 0         | 6482       | 0              | 0       |
-| 100-1000bp   | 7108      | 12           | 15        | 7141       | 0              | 0       |
-| 1000-10000bp | 2087      | 35           | 30        | 9608       | 0              | 0       |
-| 10000+bp     | 640       | 423          | 1723      | 1344       | 0              | 0       |
+| Length       | Deletions  | Duplications | Inversion | Insertions | Translocations | Unknown |
+| ------------ | ---------  | ------------ | --------- | ---------- | -------------- | ------- |
+| 0-50bp       | 0          | 0            | 0         | 0          | 0              | 0       |
+| 50-100bp     | 7,719      | 0            | 0         | 6,482      | 0              | 0       |
+| 100-1000bp   | 7,108      | 12           | 15        | 7,141      | 0              | 0       |
+| 1000-10000bp | 2,087      | 35           | 30        | 9,608      | 0              | 0       |
+| 10000+bp     | 640        | 423          | 1,723     | 1,344      | 0              | 0       |
+| Total        | 17,554     | 470          | 1,768     | 24,575     | 0              | 0       |
 
 CuteSV was previously run on the same data during our in class labs. So we can compare the two callers and see how they are different.
 ```bash
@@ -216,12 +229,14 @@ SURVIVOR stats CherBrave_Run1.gt.vcf -1 -1 -1 CherBrave_Run1.gt.vcf.stats
 ```
 
 ##### CuteSV
-| Length       | Deletions | Duplications | Inversion | Insertions | Translocations | Unknown |
-| ------------ | --------- | ------------ | --------- | ---------- | -------------- | ------- |
-| 0-50bp       | 5059      | 1            | 2         | 5056       | 0              | 0       |
-| 50-100bp     | 4263      | 1            | 1         | 3950       | 0              | 0       |
-| 100-1000bp   | 6512      | 65           | 43        | 4803       | 0              | 0       |
-| 1000-10000bp | 3484      | 243          | 79        | 3832       | 0              | 0       |
-| 10000+bp     | 594       | 79           | 37        | 35         | 0              | 0       |
+| Length       | Deletions  | Duplications | Inversion | Insertions  | Translocations | Unknown |
+| ------------ | ---------  | ------------ | --------- | ----------  | -------------- | ------- |
+| 0-50bp       | 5,059      | 1            | 2         | 5,056       | 0              | 0       |
+| 50-100bp     | 4,263      | 1            | 1         | 3,950       | 0              | 0       |
+| 100-1000bp   | 6,512      | 65           | 43        | 4,803       | 0              | 0       |
+| 1000-10000bp | 3,484      | 243          | 79        | 3,832       | 0              | 0       |
+| 10000+bp     | 594        | 79           | 37        | 35          | 0              | 0       |
+| Total        | 19,912     | 389          | 162       | 17,676      | 0              | 0       |
+
 
 Here we can see how these two callers identify SVs. CuteSV seems to be better at recognizing smaller (0-50bp) insertions and deletions, sniffles did not identify any in this catagory. And on the flip side, sniffles is better at identifying larger (10000+bp) SVs. No translocations and Unknowns were identified by either caller.
