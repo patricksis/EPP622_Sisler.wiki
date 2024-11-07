@@ -5,7 +5,7 @@ Data for this assembly can be found here:
 /lustre/isaac/proj/UTK0318/test3/analysis/psisler/m_australasica/raw_data
 ```
 And the analysis can be found here:
-```
+```bash
 /lustre/isaac/proj/UTK0318/test3/analysis/psisler/m_australasica/analysis
 ```
 
@@ -62,18 +62,18 @@ stats.sh assembly.fasta > assembly.stats
 
 | BBmap stats                         |                        |
 | ----------------------------------- | ---------------------- |
-| Main genome scaffold total          | 653                    |
-| Main genome contig total            | 657                    |
-| Main genome scaffold sequence total | 35.553 MB              |
-| Main genome contig sequence total   | 35.553 MB (0.001% gap) |
-| Main genome scaffold N/L50          | 26/274.912 KB          |
-| Main genome contig N/L50            | 28/271.26 KB           |
-| Main genome scaffold N/L90          | 219/23.298 KB          |
-| Main genome contig N/L90            | 223/23.298 KB          |
-| Max scaffold length                 | 2.863 MB               |
-| Max contig length                   | 2.863 MB               |
-| Number of scaffolds > 50 KB         | 125                    |
-| % main genome in scaffolds > 50 KB  | 81.01%                 |
+| Main genome scaffold total          | 635                    |
+| Main genome contig total            | 637                    |
+| Main genome scaffold sequence total | 35.206 MB              |
+| Main genome contig sequence total   | 35.205 MB  (0.001% gap)|
+| Main genome scaffold N/L50          | 29/271.964 KB          |
+| Main genome contig N/L50            | 29/251.353 KB          |
+| Main genome scaffold N/L90          | 207/24.097 KB          |
+| Main genome contig N/L90            | 209/24.097 KB          |
+| Max scaffold length                 | 2.308 MB               |
+| Max contig length                   | 2.308 MB               |
+| Number of scaffolds > 50 KB         | 135                    |
+| % main genome in scaffolds > 50 KB  | 82.76%                 |
 
 #### Compleasm
 
@@ -115,7 +115,7 @@ compleasm \
 | Missing                | 85.10% (217) | Missing                | 87.79% (2042) |
 | Total number of BUSCOs | 255          | Total number of BUSCOs | 2326          |
 
-We can see from both outputs (BBmap and compleasm) that this assembly isn't the best. We have a majority of missing BUSCOs for both lineages (85.10% and 87.79%) and only 13.73% and 11.39% being single-copy BUSCOs. Additionally 
+We can see from both outputs (BBmap and compleasm) that this assembly isn't the best. We have a majority of missing BUSCOs for both lineages (85.10% and 87.79%) and only 13.73% and 11.39% being single-copy BUSCOs. Additionally, the BBmap results show many small scaffolds, only 82.76% are > 50KB and our N50 is only 29 (271.964 KB) scaffolds, which is fairly low suggesting some fragmentation.  
 
 
 #### Visualization with Bandage
