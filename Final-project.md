@@ -192,6 +192,6 @@ grep -v "^#" filtered_trio_with_header.vcf | awk 'length($4) > 1 || length($5) >
 
 Wow! Mendelian filtering removed almost half of the SNPs and over half of the Indels!
 
-### DeepVariant
+###DeepVariant
 
 Okay now for the scary part, getting Deepvariant to work.
