@@ -1,0 +1,191 @@
+Okay, so for my final project, I want to get deepvariant to work on my data and see how it performs.
+
+I was originally going to use nextflow to create my vcf files, but I ran into some issues with queue times on ISSAC. So instead, I'll use the bam files produced by nextflow to run GATK on sphinx. I'm going to use three files (one trio) for variant calling. This is because I want to leverage the Mendelian inheritance pattern to produce high-confidence variants. 
+
+The files are:
+```bash
+cut_F1_41_02_combined_1.fq_sorted.bam #Child
+cut_Prnt_Fallglo_combined_1.fq_sorted.bam #Parent 1
+cut_Prnt_MAuslis_CKDN240009436-1A_2277LMLT4_L8_1.fq_sorted.bam #Parent 2
+```
+Again, these files were produced by nextflow and were aligned to the `fortune_primary_v1.4.0.fasta` reference using `bwa`.
+
+### GATK analysis 
+Analysis:
+```bash
+/pickett_sphinx/projects/psisler/deepvariant
+```
+Readgroups were added:
+```bash
+spack load openjdk@11.0.8_10
+spack load samtools@1.15.1
+
+for BAM in /pickett_sphinx/projects/psisler/deepvariant/test_set/data/*_sorted.bam; do
+        SAMPLENAME=$(basename "$BAM" | sed 's/_sorted.bam$//')
+        /pickett_shared/software/gatk-4.2.6.1/gatk AddOrReplaceReadGroups \
+                        --INPUT $BAM \
+                        --OUTPUT ${SAMPLENAME}_sorted.RG.bam \
+                        --RGSM $SAMPLENAME \
+                        --RGLB $SAMPLENAME \
+                        --RGPL NOVOGEN \
+                        --RGPU $SAMPLENAME
+
+        samtools index ${SAMPLENAME}_sorted.RG.bam
+```
+
+After readgroup, we'll run `HaplotypeCaller`
+```bash
+# Loop through all BAM files
+for file in /pickett_sphinx/projects/psisler/deepvariant/test_set/analysis/1_readgroups/*.RG.bam; do
+            # Extract base name
+                basename=$(echo "$file" | sed 's/_sorted.RG.bam//')
+
+                # Run GATK in the background
+                /pickett_shared/software/gatk-4.2.6.1/gatk \
+                        --java-options "-Xmx30G" \
+                        HaplotypeCaller \
+                        -R fortune_primary_v1.4.0.fasta \
+                        -I ${basename}_sorted.RG.bam \
+                        -O ${basename}.vcf &
+done
+```
+
+Now we have vcf for each of our samples. We'll produce gvcfs as well:
+
+```bash
+output_dir="$PWD"
+
+for file in /pickett_sphinx/projects/psisler/deepvariant/test_set/analysis/1_readgroups/*.RG.bam
+
+do
+        basename=$(basename "$file" "_sorted.RG.bam")
+
+        /pickett_shared/software/gatk-4.2.6.1/gatk \
+                --java-options "-Xmx40G" \
+                HaplotypeCaller \
+                -R ../../data/fortune_primary_v1.4.0.fasta \
+                -I ${file} \
+                -O "${output_dir}/${basename}.g.vcf" \
+                -ERC GVCF &
+
+done
+
+wait
+```
+
+Combine gvcfs:
+```bash
+/pickett_shared/software/gatk-4.2.6.1/gatk CombineGVCFs \
+        -R ../../data/fortune_primary_v1.4.0.fasta \
+        --variant ../3_gvcfs/cut_F1_41_02_combined_1.fq.g.vcf \
+        --variant ../3_gvcfs/cut_Prnt_Fallglo_combined_1.fq.g.vcf \
+        --variant ../3_gvcfs/cut_Prnt_MAuslis_CKDN240009436-1A_2277LMLT4_L8_1.fq.g.vcf \
+        -O /pickett_sphinx/projects/psisler/deepvariant/test_set/analysis/4_filter/fallglo_australis_trio.g.vcf
+```
+
+Genotype gvcfs:
+```bash
+/pickett_shared/software/gatk-4.2.6.1/gatk \
+        GenotypeGVCFs \
+        -R ../../../test_set/data/fortune_primary_v1.4.0.fasta \
+        -V fallglo_australis_trio.g.vcf \
+        -O fallglo_australis_trio_combined.vcf
+```
+
+
+Filter combined gvcf:
+```bash
+/pickett_shared/software/gatk-4.2.6.1/gatk \
+        VariantFiltration \
+        -R ../../../test_set/data/fortune_primary_v1.4.0.fasta \
+        -V fallglo_australis_trio_combined.vcf \
+        -O fallglo_australis_trio_combined_filtered.vcf \
+        --filter-name "QD_filter" --filter-expression "QD < 2.0" \
+        --filter-name "FS_filter" --filter-expression "FS > 60.0" \
+        --filter-name "MQ_filter" --filter-expression "MQ < 40.0" \
+        --filter-name "SOR_filter" --filter-expression "SOR > 4.0" \
+        --filter-name "MQRankSum" --filter-expression "MQRankSum < -12.5" \
+        --filter-name "ReadPosRankSum" --filter-expression "ReadPosRankSum < -8.0"
+```
+
+Okay nice we have a good filtered gvcf, before we look at how many SNPs and Indels we got, we have one more filtering step.
+
+Like mentioned earlier, I'm using a trio dataset, meaning I can leverage the expected Mendelian inheritance patters to only keep variants that make biological sense. This will ultimately be the training set for DeepVariant
+
+This will require the use of a custom python script:
+```python
+import sys
+import pandas as pd
+
+# Function to apply Mendelian inheritance rules
+def genotype_config(df, father, mother, child):
+    """
+    Filter variants that follow Mendelian inheritance rules.
+    """
+    trusted_1 = df[df[father].str.startswith('0/0') & df[mother].str.startswith(('0/1', "1/0", "0|1", "1|0")) & df[child].str.startswith('0/0')]
+    trusted_2 = df[df[father].str.startswith('0/0') & df[mother].str.startswith(('0/1', "1/0", "0|1", "1|0")) & df[child].str.startswith(('0/1', "1/0", "0|1", "1|0"))]
+    trusted_3 = df[df[father].str.startswith('0/0') & df[mother].str.startswith(('1/1', '1|1')) & df[child].str.startswith(('0/1', "1/0", "0|1", "1|0"))]
+    trusted_4 = df[df[father].str.startswith(('0/1', "1/0", "0|1", "1|0")) & df[mother].str.startswith('0/0') & df[child].str.startswith('0/0')]
+    trusted_5 = df[df[father].str.startswith(('0/1', "1/0", "0|1", "1|0")) & df[mother].str.startswith('0/0') & df[child].str.startswith(('0/1', "1/0", "0|1", "1|0"))]
+    trusted_6 = df[df[father].str.startswith(('0/1', "1/0", "0|1", "1|0")) & df[mother].str.startswith(('0/1', "1/0", "0|1", "1|0")) & df[child].str.startswith(('0/1', "1/0", "0|1", "1|0"))]
+    trusted_7 = df[df[father].str.startswith(('1/1', '1|1')) & df[mother].str.startswith(('0/1', "1/0", "0|1", "1|0")) & df[child].str.startswith(('0/1', "1/0", "0|1", "1|0"))]
+trusted_8 = df[df[father].str.startswith(('1/1', '1|1')) & df[mother].str.startswith(('1/1', '1|1')) & df[child].str.startswith(('1/1', '1|1'))]
+trusted = pd.concat([trusted_1, trusted_2, trusted_3, trusted_4, trusted_5, trusted_6, trusted_7, trusted_8])
+return trusted
+
+# Input and output file arguments
+vcf = sys.argv[1] #input vcf
+filtered = sys.argv[2] #output
+
+# Read VCF into a pandas DataFrame, skipping the header lines
+df = pd.read_csv(vcf, comment="#", sep="\t", header=None).dropna(how="all")
+
+# Define the column names based on your VCF structure
+df.columns = ['CHROM', 'POS', 'ID', 'REF', 'ALT', 'QUAL', 'FILTER', 'INFO', 'FORMAT', 'cut_F1_41_02_combined_1.fq', 'cut_Prnt_Fallglo_combined_1.fq', 'cut_Prnt_MAuslis_CKDN240009436-1A_2277LMLT4_L8_1.fq']
+
+# Apply Mendelian rules for the trio
+filtered_trio = genotype_config(df,
+                                "cut_Prnt_Fallglo_combined_1.fq",
+                                "cut_Prnt_MAuslis_CKDN240009436-1A_2277LMLT4_L8_1.fq",
+                                "cut_F1_41_02_combined_1.fq")
+
+# Sort and deduplicate the filtered DataFrame
+filtered_trio = filtered_trio.sort_values(by=["CHROM", "POS"]).drop_duplicates()
+
+# Save the filtered DataFrame to a new file
+filtered_trio.to_csv(filtered, sep="\t", header=False, index=False)
+```
+
+Whew! Now we can check out some numbers:
+
+| File               | # of SNPs  | # of Indels | % Change                   |
+| ------------------ | ---------- | ----------- | -------------------------- |
+| Pre filtered       | 10,555,287 | 2,120,645   | Baseline                   |
+| Post filtered      | 8,932,763  | 1,891,892   | -15.4% SNPs, -10.8% Indels |
+| Mendelian filtered | 4,666,454  | 690,361     | -47.7% SNPs, -63.5% Indels |
+
+Commands used:
+```bash
+#Pre-filtered
+#SNPs
+grep -v "^#" fallglo_australis_trio_combined.vcf | awk 'length($4) == 1 && length($5) == 1' | wc -l
+10555287
+#Indels
+grep -v "^#" fallglo_australis_trio_combined.vcf | awk 'length($4) > 1 || length($5) > 1' | wc -l
+2120645
+
+#Post-filtered 
+#SNPs
+grep -v "^#" fallglo_australis_trio_pass.vcf | awk 'length($4) == 1 && length($5) == 1' | wc -l
+8932763
+#Indels
+grep -v "^#" fallglo_australis_trio_pass.vcf | awk 'length($4) > 1 || length($5) > 1' | wc -l
+1891892
+
+#Mendelian filtered
+#SNPs
+grep -v "^#" filtered_trio_with_header.vcf | awk 'length($4) == 1 && length($5) == 1' | wc -l
+4666454
+#Indels
+grep -v "^#" filtered_trio_with_header.vcf | awk 'length($4) > 1 || length($5) > 1' | wc -l
+690361
