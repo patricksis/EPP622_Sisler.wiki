@@ -189,7 +189,7 @@ grep -v "^#" filtered_trio_with_header.vcf | awk 'length($4) == 1 && length($5) 
 #Indels
 grep -v "^#" filtered_trio_with_header.vcf | awk 'length($4) > 1 || length($5) > 1' | wc -l
 690361
-
+```
 Wow! Mendelian filtering removed almost half of the SNPs and over half of the Indels!
 
 ###DeepVariant
