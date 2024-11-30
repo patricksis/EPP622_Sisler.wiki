@@ -195,3 +195,5 @@ Wow! Mendelian filtering removed almost half of the SNPs and over half of the In
 ### DeepVariant
 
 Okay now for the scary part, getting Deepvariant to work.
+
+Code for deepvariant and deeptrio:
