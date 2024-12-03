@@ -377,4 +377,49 @@ plt.show()
 ![image](https://github.com/user-attachments/assets/acbf28c8-4dcc-4278-8759-6184149e4c48)
 
 
+Additionally, we can calculate F1, presicion, and recall of deepvariant and deeptrio based of our GATK truth set:
 
+Precision=(True Positive )/(True Positive+False Positive)
+
+Recall=(True Positive )/(True Positive+False Negative)
+
+F1=2∗(Precision∗Recall)/(Precision+Recall)
+
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+
+# Data
+metrics = ['Precision', 'Recall', 'F1-Score']
+deeptrio = [30.9, 69.5, 42.9]  # metrics for DeepTrio
+deepvariant = [33.9, 66.4, 44.9]  # metrics for DeepVariant
+
+x = np.arange(len(metrics))  
+width = 0.35  
+
+fig, ax = plt.subplots()
+bars1 = ax.bar(x - width/2, deeptrio, width, label='DeepTrio')
+bars2 = ax.bar(x + width/2, deepvariant, width, label='DeepVariant')
+
+ax.set_ylim(0, 100)  
+
+# Add some text
+ax.set_xlabel('Metrics')
+ax.set_ylabel('Percentage (%)')
+ax.set_title('Precision, Recall, and F1-Score Comparison')
+ax.set_xticks(x)
+ax.set_xticklabels(metrics)
+ax.legend()
+
+# Add values on top of bars
+for bars in [bars1, bars2]:
+    ax.bar_label(bars, fmt='%.1f', padding=3)
+
+fig.tight_layout()
+
+# Save 
+plt.savefig("updated_metrics_comparison_bar_chart.png", dpi=300, bbox_inches="tight")
+plt.show()
+```
+![image](https://github.com/user-attachments/assets/86c396ab-ca17-4c50-a3d5-53ffc5405b06)
