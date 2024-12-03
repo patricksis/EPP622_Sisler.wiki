@@ -13,7 +13,7 @@ Again, these files were produced by nextflow and were aligned to the `fortune_pr
 ### GATK analysis 
 Analysis:
 ```bash
-/pickett_sphinx/projects/psisler/deepvariant
+/pickett_sphinx/projects/psisler/final
 ```
 Readgroups were added:
 ```bash
