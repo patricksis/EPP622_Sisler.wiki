@@ -342,7 +342,7 @@ bcftools isec -p deepvariant_vs_truth \
 ```
 
 This will produce a few files, e.x.:
-```bash
+```
 Using the following file names:
 deeptrio_vs_truth/0000.vcf      for records private to normalized_deeptrio.vcf.gz
 deeptrio_vs_truth/0001.vcf      for records private to normalized_truth.vcf.gz
