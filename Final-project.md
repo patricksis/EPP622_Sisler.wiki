@@ -350,5 +350,31 @@ deeptrio_vs_truth/0002.vcf      for records from normalized_deeptrio.vcf.gz shar
 deeptrio_vs_truth/0003.vcf      for records from normalized_truth.vcf.gz shared by both normalized_deeptrio.vcf.gz normalized_truth.vcf.gz
 ```
 
+Nice! Now using bcftools, we can get the total number of variants unique to each and that are shared, and make a cool venn diagram!
+
+```python
+from matplotlib_venn import venn3
+import matplotlib.pyplot as plt
+
+# Final numbers for the subsets
+venn = venn3(
+    subsets=(
+        8303514,  # DeepTrio only
+        6939495,  # DeepVariant only
+        1631419,  # Truth Set only
+        3119618,  # DeepTrio & DeepVariant only
+        3555412,  # DeepVariant & Truth Set only
+        3725396,  # DeepTrio & Truth Set only
+        0         # Shared by all three
+    ),
+    set_labels=('DeepTrio', 'DeepVariant', 'Truth Set')
+)
+
+plt.title("Variant Overlap Between DeepTrio, DeepVariant, and Truth Set")
+plt.savefig("venn_diagram_variants_final.png", dpi=300, bbox_inches="tight")
+plt.show()
+```
+![image](https://github.com/user-attachments/assets/acbf28c8-4dcc-4278-8759-6184149e4c48)
+
 
 
