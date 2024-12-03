@@ -158,42 +158,114 @@ filtered_trio.to_csv(filtered, sep="\t", header=False, index=False)
 
 Whew! Now we can check out some numbers:
 
-| File               | # of SNPs  | # of Indels | % Change                   |
-| ------------------ | ---------- | ----------- | -------------------------- |
-| Pre filtered       | 10,555,287 | 2,120,645   | Baseline                   |
-| Post filtered      | 8,932,763  | 1,891,892   | -15.4% SNPs, -10.8% Indels |
-| Mendelian filtered | 4,666,454  | 690,361     | -47.7% SNPs, -63.5% Indels |
+| File               | # of SNPs  | # of Indels | Total      | % Change                   |
+| ------------------ | ---------- | ----------- | ---------- | -------------------------- |
+| Pre filtered       | 10,555,287 | 2,120,645   | 12,675,932 | Baseline                   |
+| Post filtered      | 8,932,763  | 1,891,892   | 10,824,655 | -15.4% SNPs, -10.8% Indels |
+| Mendelian filtered | 4,666,454  | 690,361     | 5,356,815  | -47.7% SNPs, -63.5% Indels |
 
 Commands used:
 ```bash
 #Pre-filtered
 #SNPs
-grep -v "^#" fallglo_australis_trio_combined.vcf | awk 'length($4) == 1 && length($5) == 1' | wc -l
+bcftools view -v snps fallglo_australis_trio_combined.vcf | grep -v "^#" | wc -l
 10555287
 #Indels
-grep -v "^#" fallglo_australis_trio_combined.vcf | awk 'length($4) > 1 || length($5) > 1' | wc -l
+bcftools view -v indels fallglo_australis_trio_combined.vcf | grep -v "^#" | wc -l
 2120645
 
 #Post-filtered 
 #SNPs
-grep -v "^#" fallglo_australis_trio_pass.vcf | awk 'length($4) == 1 && length($5) == 1' | wc -l
+bcftools view -v snps fallglo_australis_trio_pass.vcf | grep -v "^#" | wc -l
 8932763
 #Indels
-grep -v "^#" fallglo_australis_trio_pass.vcf | awk 'length($4) > 1 || length($5) > 1' | wc -l
+bcftools view -v indels fallglo_australis_trio_pass.vcf | grep -v "^#" | wc -l
 1891892
 
 #Mendelian filtered
 #SNPs
-grep -v "^#" filtered_trio_with_header.vcf | awk 'length($4) == 1 && length($5) == 1' | wc -l
+bcftools view -v snps filtered_trio_with_header.vcf | grep -v "^#" | wc -l
 4666454
 #Indels
-grep -v "^#" filtered_trio_with_header.vcf | awk 'length($4) > 1 || length($5) > 1' | wc -l
-690361
+bcftools view -v indels filtered_trio_with_header.vcf | grep -v "^#" | wc -l
 ```
 Wow! Mendelian filtering removed almost half of the SNPs and over half of the Indels!
 
+
+
 ### DeepVariant
 
-Okay now for the scary part, getting Deepvariant to work.
+Okay now for the scary part, getting Deepvariant to work. It's actually not that hard! However, due to time constants and lack of knowing exactly how, I'm going to use the default model for both deepvariant and deeptrio and compare them with my truth set I just generated. Running these is actually pretty easy!
 
 Code for deepvariant and deeptrio:
+I'm using singularity to run these.
+```bash
+singularity pull docker://google/deepvariant-lateset
+singularity pull docker://google/deepvariant:deeptrio-latest
+``` 
+
+Deepvariant:
+```bash
+#!/bin/bash
+
+# Variables
+REFERENCE="/pickett_sphinx/projects/psisler/deepvariant/test_set/data/fortune_primary_v1.4.0.fasta"
+BAM_FILE="/pickett_sphinx/projects/psisler/deepvariant/test_set/data/cut_F1_41_02_combined_1.fq_sorted.bam"
+OUTPUT_DIR="/pickett_sphinx/projects/psisler/deepvariant/test_set/output"
+VCF_OUTPUT="$OUTPUT_DIR/output.vcf"
+GVCF_OUTPUT="$OUTPUT_DIR/output.g.vcf.gz"
+NUM_THREADS=30
+
+# Path to SIF image
+SIF_IMAGE="/home/psisler/singularity/deepvariant_latest.sif"
+
+# Run DeepVariant using Singularity
+singularity exec --bind \
+    /pickett_sphinx/projects/psisler/deepvariant/test_set/data:/pickett_sphinx/projects/psisler/deepvariant/test_set/data \
+    --bind /pickett_sphinx/projects/psisler/deepvariant/test_set/output:/pickett_sphinx/projects/psisler/deepvariant/test_set/output \
+    "$SIF_IMAGE" \
+    /opt/deepvariant/bin/run_deepvariant \
+    --model_type=WGS \
+    --ref="$REFERENCE" \
+    --reads="$BAM_FILE" \
+    --output_vcf="$VCF_OUTPUT" \
+    --output_gvcf="$GVCF_OUTPUT" \
+    --num_shards="$NUM_THREADS"
+```
+
+This will output a few files:
+```bash
+output.visual_report.html
+output.g.vcf.gz.tbi
+output.g.vcf.gz
+output.vcf
+```
+
+Next, deeptrio
+
+### Deeptrio:
+```bash 
+#!/bin/bash
+
+singularity exec --bind \
+        /pickett_sphinx/projects/psisler/deepvariant/deeptrio/input:/input \
+        --bind /pickett_sphinx/projects/psisler/deepvariant/deeptrio/output:/output \
+        /home/psisler/singularity/deepvariant_deeptrio-latest.sif \
+        /opt/deepvariant/bin/deeptrio/run_deeptrio \
+        --model_type=WGS \
+        --ref=/input/fortune_primary_v1.4.0.fasta \
+        --reads_child=/input/cut_F1_41_02_combined_1.fq_sorted.bam \
+        --reads_parent1=/input/cut_Prnt_Fallglo_combined_1.fq_sorted.bam \
+        --reads_parent2=/input/cut_Prnt_MAuslis_CKDN240009436-1A_2277LMLT4_L8_1.fq_sorted.bam \
+        --output_vcf_child /output/cut_F1_41_02.output.vcf.gz \
+        --output_vcf_parent1 /output/cut_Prnt_Fallglo.output.vcf.gz \
+        --output_vcf_parent2 /output/cut_Prnt_MAuslis.output.vcf.gz \
+        --sample_name_child 'cut_F1_41_02' \
+        --sample_name_parent1 'cut_Prnt_Fallglo' \
+        --sample_name_parent2 'cut_Prnt_MAuslis' \
+        --num_shards 40 \
+        --intermediate_results_dir /output/intermediate_results_dir \
+        --output_gvcf_child /output/cut_F1_41_02.g.vcf.gz \
+        --output_gvcf_parent1 /output/cut_Prnt_Fallglo.g.vcf.gz \
+        --output_gvcf_parent2 /output/cut_Prnt_MAuslis.g.vcf.gz
+```
