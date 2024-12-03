@@ -243,7 +243,7 @@ output.vcf
 
 Next, deeptrio
 
-### Deeptrio:
+### Deeptrio
 ```bash 
 #!/bin/bash
 
@@ -269,3 +269,86 @@ singularity exec --bind \
         --output_gvcf_parent1 /output/cut_Prnt_Fallglo.g.vcf.gz \
         --output_gvcf_parent2 /output/cut_Prnt_MAuslis.g.vcf.gz
 ```
+
+This will output a bunch of files, vcfs and gvcfs for the child and the parents.
+
+Since I'm only looking at the child, I'm just going to vcf files that correspond to that. Since my GATK output includes the parents, I'm going to make a new file that only has the child (cut_F1_41_02_combined_1.fq is the child file):
+```bash
+bcftools view -s cut_F1_41_02_combined_1.fq -Oz -o filtered_child.vcf.gz filtered_trio_with_header.vcf.gz
+```
+
+### Compare
+
+So now I have three files I'm working with:
+GATK_child.vcf
+deepvariant_child.vcf
+deeptrio_child.vcf
+
+Now we have to make sure the headers are the same and normalize them so that they are consistent with each other.
+```bash
+# Normalize vcf files and reheader
+bcftools reheader -s reheader.txt -o standardized_truth.vcf.gz child_truth_set.vcf.gz
+bcftools norm -f ../data/fortune_primary_v1.4.0.fasta -Oz -o normalized_truth.vcf.gz standardized_truth.vcf.gz 
+```
+
+Great now that everything is consistent, we can now compare all the files together and we'll be using our good friend bcftools! First lets see how many variants are in each file. This will be done the same way as above:
+
+```bash
+# Total SNPs for DeepVariant
+bcftools view -v snps normalized_deepvariant.vcf.gz | grep -v "^#" | wc -l
+9300146
+
+# Total Indels for DeepVariant
+bcftools view -v indels normalized_deepvariant.vcf.gz | grep -v "^#" | wc -l
+1206648
+
+# Total Variants for DeepVariant
+bcftools view -H normalized_deepvariant.vcf.gz | wc -l
+10494907
+
+# Total SNPs for DeepTrio
+bcftools view -v snps normalized_deeptrio.vcf.gz | grep -v "^#" | wc -l
+10746517
+
+# Total Indels for DeepTrio
+bcftools view -v indels normalized_deeptrio.vcf.gz | grep -v "^#" | wc -l
+1295587
+
+# Total Variants for DeepTrio
+bcftools view -H normalized_deeptrio.vcf.gz | wc -l
+12028910
+```
+
+|                  | SNPs       | Indels    | Total      |
+| ---------------- | ---------- | --------- | ---------- |
+| Deepvariant      | 9,300,146  | 1,206,648 | 10,494,907 |
+| Deeptrio         | 10,746,517 | 1,295,587 | 12,028,910 |
+| GATK + Filtering | 4,666,454  | 690,361   | 5,356,815  |
+
+
+Bcftools as a isec function, meaning we can get the intersection of these files and see what variants are unique or shared across them. I am opting for a pairwise comparison, comparing just two of the files instead of all three.
+
+```bash
+#Pair wise comparison
+bcftools isec -p deeptrio_vs_deepvariant \ 
+    normalized_deeptrio.vcf.gz \ 
+    normalized_deepvariant.vcf.gz
+bcftools isec -p deeptrio_vs_truth \
+    normalized_deeptrio.vcf.gz \
+    normalized_truth.vcf.gz
+bcftools isec -p deepvariant_vs_truth \ 
+    normalized_deepvariant.vcf.gz \ 
+    normalized_truth.vcf.gz
+```
+
+This will produce a few files, e.x.:
+```bash
+Using the following file names:
+deeptrio_vs_truth/0000.vcf      for records private to normalized_deeptrio.vcf.gz
+deeptrio_vs_truth/0001.vcf      for records private to normalized_truth.vcf.gz
+deeptrio_vs_truth/0002.vcf      for records from normalized_deeptrio.vcf.gz shared by both normalized_deeptrio.vcf.gz normalized_truth.vcf.gz
+deeptrio_vs_truth/0003.vcf      for records from normalized_truth.vcf.gz shared by both normalized_deeptrio.vcf.gz normalized_truth.vcf.gz
+```
+
+
+
