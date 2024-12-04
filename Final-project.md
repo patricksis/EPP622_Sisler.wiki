@@ -353,28 +353,43 @@ deeptrio_vs_truth/0003.vcf      for records from normalized_truth.vcf.gz shared 
 Nice! Now using bcftools, we can get the total number of variants unique to each and that are shared, and make a cool venn diagram!
 
 ```python
-from matplotlib_venn import venn3
+from matplotlib_venn import venn2
 import matplotlib.pyplot as plt
 
-# Final numbers for the subsets
-venn = venn3(
-    subsets=(
-        8303514,  # DeepTrio only
-        6939495,  # DeepVariant only
-        1631419,  # Truth Set only
-        3119618,  # DeepTrio & DeepVariant only
-        3555412,  # DeepVariant & Truth Set only
-        3725396,  # DeepTrio & Truth Set only
-        0         # Shared by all three
-    ),
-    set_labels=('DeepTrio', 'DeepVariant', 'Truth Set')
+# Venn Diagram 1: DeepTrio vs. Truth Set
+plt.figure(figsize=(6, 6))
+venn = venn2(
+    subsets=(8303514, 1631419, 3725396),  # Unique to DeepTrio, Unique to Truth Set, Shared
+    set_labels=('DeepTrio', 'Truth Set')
 )
+plt.title("DeepTrio vs. Truth Set")
+plt.savefig("venn_deeptrio_vs_truth.png", dpi=300, bbox_inches="tight")
+plt.show()
 
-plt.title("Variant Overlap Between DeepTrio, DeepVariant, and Truth Set")
-plt.savefig("venn_diagram_variants_final.png", dpi=300, bbox_inches="tight")
+# Venn Diagram 2: DeepVariant vs. Truth Set
+plt.figure(figsize=(6, 6))
+venn = venn2(
+    subsets=(6939495, 1801403, 3555412),  # Unique to DeepVariant, Unique to Truth Set, Shared
+    set_labels=('DeepVariant', 'Truth Set')
+)
+plt.title("DeepVariant vs. Truth Set")
+plt.savefig("venn_deepvariant_vs_truth.png", dpi=300, bbox_inches="tight")
+plt.show()
+
+# Venn Diagram 3: DeepTrio vs. DeepVariant
+plt.figure(figsize=(6, 6))
+venn = venn2(
+    subsets=(1628484, 94481, 10400426),  # Unique to DeepTrio, Unique to DeepVariant, Shared
+    set_labels=('DeepTrio', 'DeepVariant')
+)
+plt.title("DeepTrio vs. DeepVariant")
+plt.savefig("venn_deeptrio_vs_deepvariant_corrected.png", dpi=300, bbox_inches="tight")
 plt.show()
 ```
-![image](https://github.com/user-attachments/assets/acbf28c8-4dcc-4278-8759-6184149e4c48)
+![image](https://github.com/user-attachments/assets/cb86e1d8-3bdc-498d-b824-869321ee1f78)
+![image](https://github.com/user-attachments/assets/0b7d6b78-2cba-4d3e-9310-a6cd8e7bf0f1)
+![image](https://github.com/user-attachments/assets/3d13e0c4-b624-47d1-a793-83bc53e1058d)
+
 
 
 Additionally, we can calculate F1, presicion, and recall of deepvariant and deeptrio based of our GATK truth set:
